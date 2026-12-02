@@ -1,10 +1,11 @@
-# Besøger den offentlige app hver 6. time, så Streamlit Community Cloud ikke lægger den i dvale
-# (det sker efter 12 timer uden trafik). Besøgene tæller med i Streamlits egen besøgsstatistik.
+# Besøger den offentlige app hver time, så Streamlit Community Cloud ikke lægger den i dvale
+# (det sker efter 12 timer uden trafik). GitHub dropper mange planlagte kørsler (i nov. 2026 kom
+# kun 1-2 af 4 daglige igennem, med huller på op til 24 timer), så der planlægges rigeligt. Besøgene tæller med i Streamlits egen besøgsstatistik.
 name: Hold appen vågen
 
 on:
   schedule:
-    - cron: "17 */6 * * *"   # hver 6. time, skævt i forhold til hele timer
+    - cron: "17 * * * *"   # hver time, skævt i forhold til hele timer
   workflow_dispatch:
 
 permissions:

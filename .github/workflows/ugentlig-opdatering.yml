@@ -6,11 +6,16 @@ name: Ugentlig opdatering
 on:
   schedule:
     # Opdrætterne indberetter senest tirsdag; onsdag nat er over 95 % af sidste uge kommet ind.
-    # GitHub kan forsinke planlagte kørsler med timer (især på hele klokkeslæt), så der er tre forsøg
-    # natten til onsdag. Det første, der lykkes, opdaterer; de næste ser det og springer over.
+    # GitHub forsinker og dropper planlagte kørsler (2. dec. 2026 kom ingen af tre igennem), så der er
+    # forsøg spredt over onsdag og torsdag. Det første, der lykkes, opdaterer; de næste ser det og springer over.
     - cron: "17 0 * * 3"   # 00:17 UTC = 01:17 dansk vintertid
     - cron: "47 2 * * 3"   # reserve
     - cron: "17 4 * * 3"   # reserve
+    - cron: "37 9 * * 3"   # reserve
+    - cron: "37 15 * * 3"  # reserve
+    - cron: "37 21 * * 3"  # reserve
+    - cron: "37 5 * * 4"   # reserve
+    - cron: "37 13 * * 4"  # reserve
   workflow_dispatch:       # kan også startes manuelt fra fanen Actions
 
 permissions:
@@ -30,17 +35,17 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 20   # nok historik til at se, om dagens opdatering allerede er lavet
+          fetch-depth: 20   # nok historik til at se, om ugens opdatering allerede er lavet
 
-      - name: Tjek API-nøglen, og om en tidligere kørsel i dag allerede har opdateret
+      - name: Tjek API-nøglen, og om en tidligere kørsel denne uge allerede har opdateret
         id: noegle
         run: |
           if [ -z "$BW_CLIENT_ID" ] || [ -z "$BW_CLIENT_SECRET" ]; then
             echo "::notice::BW_CLIENT_ID/BW_CLIENT_SECRET mangler som repository-secrets – springer opdateringen over."
             echo "klar=false" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.event_name }}" = "schedule" ] && \
-               git log --since="$(date -u +%Y-%m-%d)T00:00:00Z" --format=%s -- data/app | grep -q "^Weekly update"; then
-            echo "::notice::Dagens opdatering er allerede lavet af en tidligere kørsel – springer over."
+               git log --since="$(date -u -d '3 days ago' +%Y-%m-%d)T00:00:00Z" --format=%s -- data/app | grep -q "^Weekly update"; then
+            echo "::notice::Ugens opdatering er allerede lavet af en tidligere kørsel – springer over."
             echo "klar=false" >> "$GITHUB_OUTPUT"
           else
             echo "klar=true" >> "$GITHUB_OUTPUT"
