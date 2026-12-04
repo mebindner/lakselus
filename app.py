@@ -23,7 +23,7 @@ import streamlit as st
 # så kontrollen også holder, hvor Python ikke skriver .pyc-filer. Rækkefølgen følger afhængighederne,
 # så et modul altid genindlæses efter dem, det importerer.
 MODULER = ["config", "data", "udseende", "barentswatch", "evaluering", "modeller", "modelrapport",
-           "behandlingseffekt", "tidsmaskine", "havstroem", "appdata", "livscyklus"]
+           "behandlingseffekt", "tidsmaskine", "havstroem", "appdata", "livscyklus", "besoeg"]
 
 
 def _kilde_mtime(modul) -> int:
@@ -53,7 +53,7 @@ def genindlaes_aendrede_moduler() -> None:
 
 genindlaes_aendrede_moduler()
 
-from lakselus import KILDE_TEKST, appdata  # noqa: E402 – efter genindlæsningen
+from lakselus import KILDE_TEKST, appdata, besoeg  # noqa: E402 – efter genindlæsningen
 from lakselus.config import har_noegle  # noqa: E402
 from lakselus.udseende import CSS  # noqa: E402
 
@@ -89,6 +89,7 @@ side = st.navigation(
 )
 st.set_page_config(page_title=f"{side.title} · Sea lice Norway")  # fx "Forecast · Sea lice Norway" i fanen
 side.run()
+besoeg.tael_besoeg(side.url_path, side.title)  # anonym besøgstælling, se lakselus/besoeg.py
 
 # --- 4. Fodnote ----------------------------------------------------------------------------
 # About samler det, en besøgende (fx fra LinkedIn) vil vide: hvem står bag, hvor data kommer fra, metoden og koden.
@@ -108,7 +109,7 @@ st.markdown(
     '<div><b>Code</b>Python, pandas, scikit-learn, Streamlit, Altair and deck.gl, open source on '
     '<a href="https://github.com/mebindner/lakselus" target="_blank">GitHub</a>. Developed with AI-assisted coding '
     '(Claude); problem framing, methodology, model validation and design decisions are my own. Hosted on '
-    'Streamlit Community Cloud; the app itself collects no personal data.</div>'
+    'Streamlit Community Cloud. Visits are counted anonymously with GoatCounter: no cookies and no personal data.</div>'
     '</div></div>',
     unsafe_allow_html=True,
 )
